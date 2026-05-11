@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Colab Qwen3-TTS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.12);
+      --text: #f6f7fb;
+      --muted: #a9b3c7;
+      --line: rgba(255,255,255,0.12);
+      --accent: #8bd3ff;
+      --accent2: #f7b2d9;
+      --danger: #ff8b8b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(139,211,255,.25), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(247,178,217,.20), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 18px; }
+    .hero { display: grid; gap: 10px; margin-bottom: 20px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 13px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: #73ffb2; box-shadow: 0 0 16px #73ffb2; }
+    h1 { font-size: clamp(32px, 5vw, 54px); margin: 0; letter-spacing: -0.04em; }
+    p { color: var(--muted); line-height: 1.6; margin: 0; }
+    .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.22); backdrop-filter: blur(12px); }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    textarea, input, select { width: 100%; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--text); border-radius: 16px; padding: 13px 14px; outline: none; font: inherit; }
+    textarea { min-height: 160px; resize: vertical; }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .block { margin-top: 14px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button { border: 0; border-radius: 16px; padding: 13px 16px; color: #07101f; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+    button.secondary { color: var(--text); background: var(--card2); border: 1px solid var(--line); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    audio { width: 100%; margin-top: 14px; }
+    pre { white-space: pre-wrap; word-break: break-word; background: rgba(0,0,0,.22); border: 1px solid var(--line); padding: 14px; border-radius: 16px; color: #dce7ff; min-height: 80px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .chip { border: 1px solid var(--line); background: rgba(255,255,255,.07); padding: 8px 10px; border-radius: 999px; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .small { font-size: 13px; color: var(--muted); }
+    .error { color: var(--danger); }
+    @media (max-width: 850px) { .grid, .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="pill"><span class="dot"></span><span id="status">Checking API...</span></div>
+      <h1>Qwen3-TTS Colab Studio</h1>
+      <p>Generate emotional speech from your Colab GPU. Start with Serena or Vivian for female-style English voice.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <label for="text">Text</label>
+        <textarea id="text">Hello, this is a beautiful girl voice test from Qwen three text to speech. I am speaking softly, warmly, and naturally.</textarea>
+
+        <div class="row">
+          <div>
+            <label for="speaker">Speaker</label>
+            <select id="speaker">
+              <option value="serena" selected>serena - female style</option>
+              <option value="vivian">vivian - female style</option>
+              <option value="sohee">sohee</option>
+              <option value="ono_anna">ono_anna</option>
+              <option value="ryan">ryan</option>
+              <option value="aiden">aiden</option>
+              <option value="dylan">dylan</option>
+              <option value="eric">eric</option>
+              <option value="uncle_fu">uncle_fu</option>
+            </select>
+          </div>
+          <div>
+            <label for="language">Language</label>
+            <select id="language">
+              <option>English</option>
+              <option>Chinese</option>
+              <option>Japanese</option>
+              <option>Korean</option>
+              <option>German</option>
+              <option>French</option>
+              <option>Russian</option>
+              <option>Portuguese</option>
+              <option>Spanish</option>
+              <option>Italian</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="block">
+          <label for="instruct">Voice instruction</label>
+          <input id="instruct" value="Speak with a beautiful young female voice. Soft, warm, sweet, clear, natural, and emotional. Slow speed." />
+        </div>
+
+        <div class="btns">
+          <button id="generate">Generate Voice</button>
+          <button class="secondary" id="health">Check Health</button>
+        </div>
+
+        <audio id="audio" controls hidden></audio>
+      </div>
+
+      <div class="card">
+        <label>Quick voice presets</label>
+        <div class="chips">
+          <button class="chip" data-preset="soft">Soft girl</button>
+          <button class="chip" data-preset="tutorial">Tutorial</button>
+          <button class="chip" data-preset="excited">Excited</button>
+          <button class="chip" data-preset="calm">Calm narrator</button>
+        </div>
+        <div class="block">
+          <label>Result</label>
+          <pre id="result">Ready.</pre>
+        </div>
+        <p class="small">API endpoint: <code>/api/tts</code>. Output WAV files are served from <code>/outputs/filename.wav</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const result = $('result');
+    const audio = $('audio');
+
+    const presets = {
+      soft: 'Speak with a beautiful young female voice. Soft, warm, sweet, clear, natural, and emotional. Slow speed.',
+      tutorial: 'Speak clearly like a friendly tutorial narrator. Medium speed. Natural and confident.',
+      excited: 'Speak with bright positive energy. Friendly, excited, clear, and lively.',
+      calm: 'Speak calmly and smoothly. Warm narrator voice, slow pace, relaxing tone.'
+    };
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => $('instruct').value = presets[btn.dataset.preset]);
+    });
+
+    async function checkHealth() {
+      try {
+        const r = await fetch('/api/health');
+        const data = await r.json();
+        $('status').textContent = data.device.cuda ? `GPU online: ${data.device.gpu}` : 'CPU mode online';
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        $('status').textContent = 'API offline';
+        result.innerHTML = '<span class="error">' + err.message + '</span>';
+      }
+    }
+
+    $('health').addEventListener('click', checkHealth);
+
+    $('generate').addEventListener('click', async () => {
+      $('generate').disabled = true;
+      result.textContent = 'Generating audio...';
+      audio.hidden = true;
+      try {
+        const body = {
+          text: $('text').value,
+          language: $('language').value,
+          speaker: $('speaker').value,
+          instruct: $('instruct').value,
+          filename: 'web_qwen3_' + Date.now()
+        };
+        const r = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(JSON.stringify(data, null, 2));
+        result.textContent = JSON.stringify(data, null, 2);
+        audio.src = data.url + '?t=' + Date.now();
+        audio.hidden = false;
+        audio.play().catch(() => {});
+      } catch (err) {
+        result.innerHTML = '<span class="error">' + err.message + '</span>';
+      } finally {
+        $('generate').disabled = false;
+      }
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>
